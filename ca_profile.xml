@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<CommunityApplications>
+  <Profile>Baton is a self-hosted music server with apps for Android, Linux and Windows, plus live sync between devices. The templates in this repository are maintained in the Baton GitLab project.</Profile>
+  <Icon>https://gitlab.com/Crazyteddy00/baton/-/raw/main/docs/brand/baton-server.png</Icon>
+  <WebPage>https://gitlab.com/Crazyteddy00/baton</WebPage>
+</CommunityApplications>

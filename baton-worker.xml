@@ -1,0 +1,55 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>baton-worker</Name>
+  <Repository>registry.gitlab.com/crazyteddy00/baton/baton-worker:latest</Repository>
+  <Registry>https://gitlab.com/Crazyteddy00/baton/container_registry</Registry>
+  <Network>container:baton-server</Network>
+  <Privileged>false</Privileged>
+  <Support>https://gitlab.com/Crazyteddy00/baton/-/issues</Support>
+  <Project>https://gitlab.com/Crazyteddy00/baton</Project>
+  <Overview>Optional download helper for baton-server, the Baton music server. When someone asks for music with Want in the Baton app, this container downloads it from YouTube Music and leaves it in the Download inbox. baton-server then checks each download and files it into your music. Install it only if you want to use Want. It works only with baton-server, not with Navidrome or baton-sync.
+
+Set up baton-server first: give it a Download worker token (make one with openssl rand -base64 32), keep its Music folder read-write and keep its Download inbox. Then use the same token, the same Download inbox folder and the same PUID and PGID here.
+
+The worker runs on baton-server's network (Network type: Container, baton-server) and reaches it at http://127.0.0.1:4534. It publishes no port, has no web page and needs no HTTPS. Because it shares that network, restart baton-worker whenever baton-server is updated or recreated.
+
+You don't need to create or chown any folders. On start the container creates App data and the Download inbox, hands them to PUID:PGID, 99:100 by default, and then runs as that user.</Overview>
+  <Category>MediaApp:Music</Category>
+  <TemplateURL>https://raw.githubusercontent.com/Crazyteddy00/unraid-templates/main/baton-worker.xml</TemplateURL>
+  <Icon>https://gitlab.com/Crazyteddy00/baton/-/raw/main/docs/brand/baton-worker.png</Icon>
+  <ExtraParams>--init</ExtraParams>
+  <Requires>baton-server installed and running, with a Download worker token set.</Requires>
+  <Config Name="App data" Target="/config" Default="/mnt/user/appdata/baton-worker" Mode="rw"
+          Description="The worker's own folder. It keeps an up-to-date copy of yt-dlp here (checked at start and every 24 hours), its cache, and your YouTube cookies file if you use one. The container creates it if it is missing."
+          Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/baton-worker</Config>
+  <Config Name="Download inbox" Target="/inbox" Default="/mnt/user/data/media/inbox" Mode="rw"
+          Description="Where finished downloads wait for baton-server to file them. Must be the same folder as the Download inbox in baton-server, and outside your music folder. The default matches baton-server's default."
+          Type="Path" Display="always" Required="true" Mask="false">/mnt/user/data/media/inbox</Config>
+  <Config Name="Server address" Target="BATON_SERVER_URL" Default="http://127.0.0.1:4534"
+          Description="How the worker reaches baton-server. Leave it as http://127.0.0.1:4534: the worker shares baton-server's network, so the server is at 127.0.0.1, on its worker port 4534. This is not your public address."
+          Type="Variable" Display="always" Required="true" Mask="false">http://127.0.0.1:4534</Config>
+  <Config Name="Download worker token" Target="BATON_WORKER_TOKEN" Default=""
+          Description="Required, no default. Exactly the same value as the Download worker token in baton-server. The worker uses it to sign in to the server."
+          Type="Variable" Display="always" Required="true" Mask="true"></Config>
+  <Config Name="YouTube cookies file" Target="BATON_WORKER_COOKIES" Default=""
+          Description="Optional, empty by default. The path inside the container to a cookies.txt exported from YouTube Music while signed in, for example /config/cookies.txt (put the file in App data). Premium cookies get higher quality. Leave it empty unless the file is there: if it is missing, every download fails."
+          Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="YouTube clients" Target="BATON_WORKER_YT_CLIENTS" Default=""
+          Description="Leave this empty. It is the list of YouTube player types yt-dlp tries, in order; empty means ios,android,web_embedded,mweb,web,tv. Change it only if downloads stop working and a fix tells you to."
+          Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="Downloads at once (max)" Target="BATON_WORKER_MAX_PARALLEL" Default="4"
+          Description="The most downloads this worker runs at the same time, 1 to 8. Default 4. The Downloads at a time setting on the app's Wanted screen (1 to 4) also limits it, so leave this at 4 and change that instead."
+          Type="Variable" Display="advanced" Required="false" Mask="false">4</Config>
+  <Config Name="Inbox inside the container" Target="BATON_INBOX_PATH" Default="/inbox"
+          Description="Where the Download inbox is mounted inside the container. Leave it as /inbox."
+          Type="Variable" Display="advanced" Required="true" Mask="false">/inbox</Config>
+  <Config Name="User ID (PUID)" Target="PUID" Default="99"
+          Description="The user the worker runs as and that owns the downloads it writes. Default 99, Unraid's nobody. Must match the other Baton container (baton-server), so the server can move and clean up the downloads. Change it only together with baton-server's."
+          Type="Variable" Display="advanced" Required="false" Mask="false">99</Config>
+  <Config Name="Group ID (PGID)" Target="PGID" Default="100"
+          Description="The group the worker runs as and that owns the downloads it writes. Default 100, Unraid's users. Must match the other Baton container (baton-server), so the server can move and clean up the downloads. Change it only together with baton-server's."
+          Type="Variable" Display="advanced" Required="false" Mask="false">100</Config>
+  <Config Name="Permission mask (UMASK)" Target="UMASK" Default=""
+          Description="Optional. Removes permissions from new files, as an octal number such as 002. Empty (the default) leaves Docker's usual 022. It only affects files created without fixed permissions, such as the downloaded tracks, and it never makes the folders the worker creates group-writable. Leave it empty unless you know you need it."
+          Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+</Container>

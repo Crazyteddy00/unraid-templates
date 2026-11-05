@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>baton-sync</Name>
+  <Repository>registry.gitlab.com/crazyteddy00/baton/baton-sync:latest</Repository>
+  <Registry>https://gitlab.com/Crazyteddy00/baton/container_registry</Registry>
+  <Network>bridge</Network>
+  <Privileged>false</Privileged>
+  <Support>https://gitlab.com/Crazyteddy00/baton/-/issues</Support>
+  <Project>https://gitlab.com/Crazyteddy00/baton</Project>
+  <Overview>Live sync for people who keep Navidrome as their music server and use the Baton apps with it: see what's playing on every device and move playback between them. It stores nothing and checks sign-ins against Navidrome.
+
+Install it only if you use Navidrome. The normal Baton install is baton-server, which has live sync built in, so never run this next to it. baton-worker, the optional download helper, belongs to baton-server and does not work with this one.
+
+The Android app needs HTTPS (the desktop apps accept http:// on your LAN, but unencrypted), so put this behind your reverse proxy or tunnel. By default the app looks for live sync at /sync/ on Navidrome's public address: have the proxy forward /sync/ there to the Sync port, with the /sync prefix removed and WebSocket upgrades passed through. Or give it an address of its own, such as https://sync.music.example.com/, and enter that in the app under Settings → Connection → Sync server URL.
+
+It writes no files, so it needs no folders.</Overview>
+  <Category>MediaApp:Music</Category>
+  <TemplateURL>https://raw.githubusercontent.com/Crazyteddy00/unraid-templates/main/baton-sync.xml</TemplateURL>
+  <Icon>https://gitlab.com/Crazyteddy00/baton/-/raw/main/docs/brand/baton-sync.png</Icon>
+  <ExtraParams></ExtraParams>
+  <Config Name="Sync port" Target="8080" Default="8081" Mode="tcp"
+          Description="The port on this server that your reverse proxy forwards live sync to. Default 8081, so it doesn't clash with other apps on 8080. Change it if 8081 is taken, and point your proxy at the new port."
+          Type="Port" Display="always" Required="true" Mask="false">8081</Config>
+  <Config Name="Navidrome address" Target="BATON_NAVIDROME_URL" Default=""
+          Description="Required, no default. How this container reaches Navidrome: your server's LAN address and Navidrome's port, for example http://192.0.2.10:4533. Not Navidrome's public address."
+          Type="Variable" Display="always" Required="true" Mask="false"></Config>
+</Container>
