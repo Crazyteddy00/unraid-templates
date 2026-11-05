@@ -9,7 +9,7 @@
   <Project>https://gitlab.com/Crazyteddy00/baton</Project>
   <Overview>Baton is a self-hosted music server with its own apps. This is the server, and the container most people install: it scans your music folder, streams it to the Baton apps, and keeps users, favourites, play counts and playlists in its own database. Live sync between your devices is built in.
 
-The other two Baton containers are optional. baton-worker downloads the music people ask for with Want in the app; install it only if you want that. baton-sync is only for people who keep Navidrome as their music server instead; never install it next to this one.
+The other two Baton containers are optional. baton-worker downloads the music people ask for with Want in the app; install it only if you want that, and it connects to this server's Worker port (4534, under Show more settings). baton-sync is only for people who keep Navidrome as their music server instead; never install it next to this one.
 
 Before the first start, fill in the Secret key and the first admin name and password. The Android app needs HTTPS (the desktop apps accept http:// on your LAN, but unencrypted), so put a reverse proxy or tunnel with HTTPS in front of the Web port, at an address of its own such as https://music.example.com/. It must pass WebSocket upgrades through for live sync. The WebUI link opens the /download page, where your devices can get the apps.
 
@@ -22,6 +22,9 @@ You don't need to create or chown any folders. On start the container creates Ap
   <Config Name="Web port" Target="8080" Default="8080" Mode="tcp"
           Description="The port on this server that the Baton apps and your reverse proxy connect to. Default 8080. Change it if another app already uses 8080, and point your proxy at the new port."
           Type="Port" Display="always" Required="true" Mask="false">8080</Config>
+  <Config Name="Worker port" Target="4534" Default="4534" Mode="tcp"
+          Description="The port the optional baton-worker container uses to reach this server. Default 4534. It is only needed if you run baton-worker; otherwise leave it as it is. Change it only if another app already uses 4534. If you change the host side, change the worker's Server address to match. It carries download jobs and files, protected by the Download worker token. Keep it on your LAN: never forward it to the internet and never put it behind your reverse proxy."
+          Type="Port" Display="advanced" Required="false" Mask="false">4534</Config>
   <Config Name="Music" Target="/music" Default="/mnt/user/data/media/music" Mode="rw"
           Description="Your music folder. Read-write (the default) lets Library health fix tags and move removed duplicates into a .baton-trash folder, where they can be restored for 30 days, and lets Want add downloaded music. Set it to read-only if Baton must never change your files. Baton never changes who owns them."
           Type="Path" Display="always" Required="true" Mask="false">/mnt/user/data/media/music</Config>
@@ -41,7 +44,7 @@ You don't need to create or chown any folders. On start the container creates Ap
           Description="Only used with baton-worker: the folder where the worker leaves finished downloads for this server to check and file into your music. Use the same folder in baton-worker, and keep it outside your music folder. Without the worker it stays empty and can be left as it is."
           Type="Path" Display="advanced" Required="false" Mask="false">/mnt/user/data/media/inbox</Config>
   <Config Name="Download worker token" Target="BATON_WORKER_TOKEN" Default=""
-          Description="Turns on Want: downloading music with the baton-worker container. Empty (the default) leaves it off. To use it, make a token with: openssl rand -base64 32. Put the same value in baton-worker, keep Music read-write and keep the Download inbox."
+          Description="Turns on Want: downloading music with the baton-worker container. Empty (the default) leaves it off. To use it, make a token with: openssl rand -base64 32. Set the same value in baton-worker, which reaches this server on the Worker port. Keep Music read-write and keep the Download inbox."
           Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
   <Config Name="AcoustID key" Target="BATON_ACOUSTID_KEY" Default=""
           Description="Optional, empty by default. A free application key from acoustid.org. With it, Library health can match your files to MusicBrainz by how they sound, and Want can check that a download is the right song. Without it, downloads are checked by length and search match only."

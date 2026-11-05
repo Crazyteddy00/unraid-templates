@@ -3,31 +3,31 @@
   <Name>baton-worker</Name>
   <Repository>registry.gitlab.com/crazyteddy00/baton/baton-worker:latest</Repository>
   <Registry>https://gitlab.com/Crazyteddy00/baton/container_registry</Registry>
-  <Network>container:baton-server</Network>
+  <Network>bridge</Network>
   <Privileged>false</Privileged>
   <Support>https://gitlab.com/Crazyteddy00/baton/-/issues</Support>
   <Project>https://gitlab.com/Crazyteddy00/baton</Project>
   <Overview>Optional download helper for baton-server, the Baton music server. When someone asks for music with Want in the Baton app, this container downloads it from YouTube Music and leaves it in the Download inbox. baton-server then checks each download and files it into your music. Install it only if you want to use Want. It works only with baton-server, not with Navidrome or baton-sync.
 
-Set up baton-server first: give it a Download worker token (make one with openssl rand -base64 32), keep its Music folder read-write and keep its Download inbox. Then use the same token, the same Download inbox folder and the same PUID and PGID here.
+Set up baton-server first: check that its Worker port is there, and give it a Download worker token (make one with openssl rand -base64 32), keep its Music folder read-write and keep its Download inbox. Then use the same token, the same Download inbox folder and the same PUID and PGID here.
 
-The worker runs on baton-server's network (Network type: Container, baton-server) and reaches it at http://127.0.0.1:4534. It publishes no port, has no web page and needs no HTTPS. Because it shares that network, restart baton-worker whenever baton-server is updated or recreated.
+The worker runs on Unraid's normal bridge network and connects to baton-server's Worker port (4534) at your Unraid server's IP address, which you type in Server address. It publishes no port, has no web page and needs no HTTPS. Updating or recreating baton-server does not affect it.
 
 You don't need to create or chown any folders. On start the container creates App data and the Download inbox, hands them to PUID:PGID, 99:100 by default, and then runs as that user.</Overview>
   <Category>MediaApp:Music</Category>
   <TemplateURL>https://raw.githubusercontent.com/Crazyteddy00/unraid-templates/main/baton-worker.xml</TemplateURL>
   <Icon>https://gitlab.com/Crazyteddy00/baton/-/raw/main/docs/brand/baton-worker.png</Icon>
   <ExtraParams>--init</ExtraParams>
-  <Requires>baton-server installed and running, with a Download worker token set.</Requires>
+  <Requires>baton-server installed and running, with a Download worker token set and its Worker port (4534) published.</Requires>
   <Config Name="App data" Target="/config" Default="/mnt/user/appdata/baton-worker" Mode="rw"
           Description="The worker's own folder. It keeps an up-to-date copy of yt-dlp here (checked at start and every 24 hours), its cache, and your YouTube cookies file if you use one. The container creates it if it is missing."
           Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/baton-worker</Config>
   <Config Name="Download inbox" Target="/inbox" Default="/mnt/user/data/media/inbox" Mode="rw"
           Description="Where finished downloads wait for baton-server to file them. Must be the same folder as the Download inbox in baton-server, and outside your music folder. The default matches baton-server's default."
           Type="Path" Display="always" Required="true" Mask="false">/mnt/user/data/media/inbox</Config>
-  <Config Name="Server address" Target="BATON_SERVER_URL" Default="http://127.0.0.1:4534"
-          Description="How the worker reaches baton-server. Leave it as http://127.0.0.1:4534: the worker shares baton-server's network, so the server is at 127.0.0.1, on its worker port 4534. This is not your public address."
-          Type="Variable" Display="always" Required="true" Mask="false">http://127.0.0.1:4534</Config>
+  <Config Name="Server address" Target="BATON_SERVER_URL" Default=""
+          Description="Required, no default. The address of baton-server's Worker port: your Unraid server's IP and the Worker port set on baton-server (default 4534), for example http://192.0.2.10:4534. Use http:// here, not https://: this traffic stays on your LAN. Change it if you changed baton-server's Worker port or your server's IP. This is not your public address."
+          Type="Variable" Display="always" Required="true" Mask="false"></Config>
   <Config Name="Download worker token" Target="BATON_WORKER_TOKEN" Default=""
           Description="Required, no default. Exactly the same value as the Download worker token in baton-server. The worker uses it to sign in to the server."
           Type="Variable" Display="always" Required="true" Mask="true"></Config>
