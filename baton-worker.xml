@@ -7,7 +7,7 @@
   <Privileged>false</Privileged>
   <Support>https://gitlab.com/Crazyteddy00/baton/-/issues</Support>
   <Project>https://gitlab.com/Crazyteddy00/baton</Project>
-  <Overview>Optional download helper for baton-server, the Baton music server. When someone asks for music with Want in the Baton app, this container downloads it from YouTube Music and leaves it in the Download inbox. baton-server then checks each download and files it into your music. Install it only if you want to use Want. It works only with baton-server, not with Navidrome or baton-sync.
+  <Overview>Optional download helper for baton-server, the Baton music server. When someone asks for music with Want in the Baton app, this container downloads it from YouTube Music and leaves it in the Download inbox. baton-server then checks each download and files it into your music. Install it only if you want to use Want. If you run your own slskd, it can also look there for lossless copies; that is optional. It works only with baton-server, not with Navidrome or baton-sync.
 
 Set up baton-server first: check that its Worker port is there, and give it a Download worker token (make one with openssl rand -base64 32), keep its Music folder read-write and keep its Download inbox. Then use the same token, the same Download inbox folder and the same PUID and PGID here.
 
@@ -40,6 +40,18 @@ You don't need to create or chown any folders. On start the container creates Ap
   <Config Name="Downloads at once (max)" Target="BATON_WORKER_MAX_PARALLEL" Default="4"
           Description="The most downloads this worker runs at the same time, 1 to 8. Default 4. The Downloads at a time setting on the app's Wanted screen (1 to 4) also limits it, so leave this at 4 and change that instead."
           Type="Variable" Display="advanced" Required="false" Mask="false">4</Config>
+  <Config Name="Soulseek downloads" Target="/slskd" Default="" Mode="rw"
+          Description="Optional. The folder your own slskd saves downloads to, mounted here read-write so the worker can pick up and clean up the files it asked for. Set it together with the three slskd settings, or leave all of them empty."
+          Type="Path" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="slskd address" Target="BATON_WORKER_SLSKD_URL" Default=""
+          Description="Optional, empty by default. The address of your own slskd, for example http://slskd:5030, to look for lossless copies on Soulseek. Set this, the API key and the folder inside the container together, or none of them."
+          Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+  <Config Name="slskd API key" Target="BATON_WORKER_SLSKD_KEY" Default=""
+          Description="Optional, empty by default. An API key created in slskd's settings, which the worker uses to talk to it. Set it together with the slskd address and the folder inside the container."
+          Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
+  <Config Name="slskd folder inside the container" Target="BATON_WORKER_SLSKD_DIR" Default=""
+          Description="Optional, empty by default. Where slskd's download folder is mounted inside the container, for example /slskd (the Soulseek downloads path above). Set it together with the other slskd settings."
+          Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
   <Config Name="Inbox inside the container" Target="BATON_INBOX_PATH" Default="/inbox"
           Description="Where the Download inbox is mounted inside the container. Leave it as /inbox."
           Type="Variable" Display="advanced" Required="true" Mask="false">/inbox</Config>
