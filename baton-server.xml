@@ -38,13 +38,13 @@ You don't need to create or chown any folders. On start the container creates Ap
           Description="One-time setting: the name of the admin account created on the very first start. A new install will not start without it. After that it is ignored, so it can stay or be cleared."
           Type="Variable" Display="always" Required="false" Mask="false"></Config>
   <Config Name="First admin password" Target="BATON_ADMIN_PASSWORD" Default=""
-          Description="One-time setting: the password for that first admin account, used only on the very first start. A new install will not start without it, together with the name. Clear it once the server has started; it is not read again."
+          Description="One-time setting: the password for that first admin account, used only on the very first start, at least 8 characters. A new install will not start without it, together with the name. Clear it once the server has started; it is not read again."
           Type="Variable" Display="always" Required="false" Mask="true"></Config>
   <Config Name="Download inbox" Target="/inbox" Default="/mnt/user/data/media/inbox" Mode="rw"
           Description="Only used with baton-worker: the folder where the worker leaves finished downloads for this server to check and file into your music. Use the same folder in baton-worker, and keep it outside your music folder. Without the worker it stays empty and can be left as it is."
           Type="Path" Display="advanced" Required="false" Mask="false">/mnt/user/data/media/inbox</Config>
   <Config Name="Download worker token" Target="BATON_WORKER_TOKEN" Default=""
-          Description="Turns on Want: downloading music with the baton-worker container. Empty (the default) leaves it off. To use it, make a token with: openssl rand -base64 32. Set the same value in baton-worker, which reaches this server on the Worker port. Keep Music read-write and keep the Download inbox."
+          Description="Turns on Want: downloading music with the baton-worker container. Empty (the default) leaves it off. To use it, make a token with: openssl rand -base64 32 (at least 24 characters; a shorter one stops the server from starting). Set the same value in baton-worker, which reaches this server on the Worker port. Keep Music read-write and keep the Download inbox."
           Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
   <Config Name="AcoustID key" Target="BATON_ACOUSTID_KEY" Default=""
           Description="Optional, empty by default. A free application key from acoustid.org. With it, Library health can match your files to MusicBrainz by how they sound, and Want can check that a download is the right song. Without it, downloads are checked by length and search match only."

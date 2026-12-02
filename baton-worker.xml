@@ -29,7 +29,7 @@ You don't need to create or chown any folders. On start the container creates Ap
           Description="Required, no default. The address of baton-server's Worker port: your Unraid server's IP and the Worker port set on baton-server (default 4534), for example http://192.0.2.10:4534. Use http:// here, not https://: this traffic stays on your LAN. Change it if you changed baton-server's Worker port or your server's IP. This is not your public address."
           Type="Variable" Display="always" Required="true" Mask="false"></Config>
   <Config Name="Download worker token" Target="BATON_WORKER_TOKEN" Default=""
-          Description="Required, no default. Exactly the same value as the Download worker token in baton-server. The worker uses it to sign in to the server."
+          Description="Required, no default. Exactly the same value as the Download worker token in baton-server, at least 24 characters. The worker uses it to sign in to the server."
           Type="Variable" Display="always" Required="true" Mask="true"></Config>
   <Config Name="YouTube cookies file" Target="BATON_WORKER_COOKIES" Default=""
           Description="Optional, empty by default. The path inside the container to a cookies.txt exported from YouTube Music while signed in, for example /config/cookies.txt (put the file in App data). Premium cookies get higher quality. Leave it empty unless the file is there: if it is missing, every download fails."
